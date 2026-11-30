@@ -112,6 +112,24 @@
       overflow: hidden;
     }
 
+    /* Private Creator-Only Participant Badge (Hidden from regular visitors) */
+    .creator-stats-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 25;
+      display: none;
+      background: var(--gold-bright);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
     /* Floating Top Audio Button */
     .music-pill {
       position: absolute;
@@ -431,6 +449,9 @@
 
   <!-- Illustrated Storybook Calendar -->
   <div class="storybook-frame">
+    <!-- Visible ONLY when you open ?preview=true -->
+    <div class="creator-stats-pill" id="creator-stats">👥 Participants: ...</div>
+
     <button class="music-pill" id="music-btn" onclick="toggleMusic()">🔇 Music Off</button>
     <div class="grid-area" id="calendar-grid"></div>
     <div id="hotspots-layer"></div>
@@ -537,8 +558,9 @@
     ];
 
     // ==========================================
-    // APP LOGIC
+    // APP LOGIC & PRIVATE PARTICIPANT COUNTER
     // ==========================================
+    const isCreatorPreview = new URLSearchParams(window.location.search).get("preview") === "true";
     let musicPlaying = false;
     let currentDayObj = null;
     let currentPanelIdx = 0;
@@ -547,9 +569,39 @@
     const completedTasks = JSON.parse(localStorage.getItem("advent_tasks") || "{}");
     const foundBlessings = JSON.parse(localStorage.getItem("advent_blessings") || "{}");
 
+    // Silent Participant Tracker (Counts unique visitors; displays badge ONLY in ?preview=true)
+    async function initParticipantCounter() {
+      const namespace = "jesusyouthtracker-advent-comic-2026";
+      const key = "unique-participants";
+      const statsPill = document.getElementById("creator-stats");
+
+      if (isCreatorPreview) {
+        statsPill.style.display = "inline-block";
+        try {
+          const res = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}`);
+          const data = await res.json();
+          statsPill.textContent = `👥 Participants: ${data.count || 0}`;
+        } catch (e) {
+          statsPill.textContent = "👥 Participants: 0";
+        }
+        return; // Don't count creator preview visits
+      }
+
+      // For normal visitors: count once per device silently in the background
+      if (!localStorage.getItem("advent_counted_2026")) {
+        try {
+          const res = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`);
+          if (res.ok) {
+            localStorage.setItem("advent_counted_2026", "true");
+          }
+        } catch (e) {
+          // Silently ignore network errors so visitor experience is never interrupted
+        }
+      }
+    }
+
     function getUnlockedMaxDay() {
-      // Secret creator preview: open your link with ?preview=true to unlock all 25 days
-      if (new URLSearchParams(window.location.search).get("preview") === "true") return 25;
+      if (isCreatorPreview) return 25;
 
       const now = new Date();
       if (now.getMonth() === 11) return Math.min(now.getDate(), 25);
@@ -560,11 +612,10 @@
       const grid = document.getElementById("calendar-grid");
       grid.innerHTML = "";
       const maxDay = getUnlockedMaxDay();
-      const isPreview = new URLSearchParams(window.location.search).get("preview") === "true";
 
       ADVENT_DAYS.forEach(item => {
         const isUnlocked = item.day <= maxDay;
-        const isToday = item.day === maxDay && !isPreview;
+        const isToday = item.day === maxDay && !isCreatorPreview;
         const isDone = !!completedTasks[item.day];
 
         const door = document.createElement("div");
@@ -750,6 +801,7 @@
     initSnow();
     drawSnow();
 
+    initParticipantCounter();
     renderCalendar();
     renderHotspots();
   </script>
