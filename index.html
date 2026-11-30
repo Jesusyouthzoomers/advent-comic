@@ -286,6 +286,42 @@
       color: var(--muted);
     }
 
+    /* Full-Height Mobile Viewport Layout (Removes Bottom Cream Gap) */
+    @media (max-width: 599px) {
+      body {
+        min-height: 100dvh;
+        justify-content: space-between;
+        background: var(--parchment-card);
+      }
+      .storybook-frame {
+        flex: 1;
+        aspect-ratio: auto;
+        min-height: 82dvh;
+      }
+      .bottom-status {
+        border-bottom: none;
+        padding: 14px 16px;
+      }
+    }
+
+    /* Framed Storybook Card Layout for Desktop Screens */
+    @media (min-width: 600px) {
+      body {
+        padding: 24px 16px;
+        background: radial-gradient(circle at top, #F5EBD8 0%, #D9C6A5 100%);
+      }
+      .storybook-frame {
+        border: 2px solid var(--ink);
+        border-radius: 16px 16px 0 0;
+      }
+      .bottom-status {
+        border-left: 2px solid var(--ink);
+        border-right: 2px solid var(--ink);
+        border-bottom: 2px solid var(--ink);
+        border-radius: 0 0 16px 16px;
+      }
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -457,7 +493,7 @@
   </div>
 
   <div class="bottom-status">
-    <span id="blessing-counter">Hidden blessings appear on special days throughout Advent</span>
+    <span id="blessing-counter">Hidden blessings appear on special days starting December 1st</span>
   </div>
 
   <!-- Daily Comic Modal -->
@@ -512,9 +548,9 @@
           "comics/comicsday1-3.jpeg",
           "comics/comicsday1-4.jpeg"
         ],
-        verse: "Your word is a lamp to my feet and a light to my path.",
-        ref: "Psalms 119:105",
-        task: "Take 2 Minutes to thank God for bringing you into a new day and Place your  Advent Journey in his Hands"
+        verse: "Add your chosen Scripture passage for Day 1 here.",
+        ref: "Isaiah 9:2",
+        task: "Light a candle tonight and pray for someone who feels lonely."
       },
       {
         day: 2,
@@ -546,7 +582,6 @@
     // ==========================================
     // 2. STAGGERED HIDDEN BLESSINGS (Unlock on Alternate Days)
     // ==========================================
-    // Change "unlockDay" to whichever December date (1-25) you want each quote/WoG to appear!
     const HIDDEN_BLESSINGS = [
       { id: "b1", unlockDay: 1,  icon: "🔔", top: "26%", left: "3%",  quote: "God would never inspire me with desires which cannot be realized; so in spite of my littleness, I can hope to be a saint.", author: "— St. Thérèse of Lisieux" },
       { id: "b2", unlockDay: 5,  icon: "🔔", top: "25%", right: "1%", quote: "Add a second hidden quote or WoG here.", author: "— St. Francis of Assisi" },
@@ -568,7 +603,6 @@
     const completedTasks = JSON.parse(localStorage.getItem("advent_tasks") || "{}");
     const foundBlessings = JSON.parse(localStorage.getItem("advent_blessings") || "{}");
 
-    // Silent Participant Tracker (Counts unique visitors; displays badge ONLY in ?preview=true)
     async function initParticipantCounter() {
       const namespace = "jesusyouthtracker-advent-comic-2026";
       const key = "unique-participants";
@@ -634,7 +668,6 @@
       layer.innerHTML = "";
       const maxDay = getUnlockedMaxDay();
 
-      // Only show hotspots whose unlockDay has arrived (or all 6 in ?preview=true)
       const availableBlessings = HIDDEN_BLESSINGS.filter(b => b.unlockDay <= maxDay);
 
       availableBlessings.forEach(b => {
