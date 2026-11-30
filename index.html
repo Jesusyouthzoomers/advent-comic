@@ -435,7 +435,6 @@
 
   <canvas id="snow-canvas"></canvas>
 
-  <!-- Make sure your file inside music/ is named advent-carol.mp3 -->
   <audio id="bg-music" src="music/advent-carol.mp3" preload="auto" loop></audio>
 
   <!-- Welcome Overlay -->
@@ -458,7 +457,7 @@
   </div>
 
   <div class="bottom-status">
-    <span id="blessing-counter">Tap hidden bells & holly to discover blessings (0 of 6 found)</span>
+    <span id="blessing-counter">Hidden blessings appear on special days throughout Advent</span>
   </div>
 
   <!-- Daily Comic Modal -->
@@ -503,7 +502,6 @@
     // ==========================================
     // 1. EDIT YOUR 25 DAYS HERE (4 Panels Each)
     // ==========================================
-    // Supports both .jpeg and .jpg (match exact filenames in your comics/ folder)
     const ADVENT_DAYS = [
       {
         day: 1,
@@ -546,15 +544,16 @@
     }
 
     // ==========================================
-    // 2. HIDDEN BLESSINGS ON THE PAINTED ORNAMENTS
+    // 2. STAGGERED HIDDEN BLESSINGS (Unlock on Alternate Days)
     // ==========================================
+    // Change "unlockDay" to whichever December date (1-25) you want each quote/WoG to appear!
     const HIDDEN_BLESSINGS = [
-      { id: "b1", icon: "🔔", top: "26%", left: "3%", quote: "God would never inspire me with desires which cannot be realized; so in spite of my littleness, I can hope to be a saint.", author: "— St. Thérèse of Lisieux" },
-      { id: "b2", icon: "🔔", top: "25%", right: "1%", quote: "Add a second hidden quote or verse here.", author: "— St. Francis of Assisi" },
-      { id: "b3", icon: "🌿", top: "40%", left: "3%", quote: "Add a third hidden quote or verse here.", author: "— St. Augustine" },
-      { id: "b4", icon: "🌿", top: "40%", right: "3%", quote: "Add a fourth hidden quote or verse here.", author: "— St. Teresa of Calcutta" },
-      { id: "b5", icon: "🔔", top: "67%", left: "1%", quote: "Add a fifth hidden quote or verse here.", author: "— Luke 2:14" },
-      { id: "b6", icon: "🔔", top: "67%", right: "1%", quote: "Add a sixth hidden quote or verse here.", author: "— John 1:5" }
+      { id: "b1", unlockDay: 1,  icon: "🔔", top: "26%", left: "3%",  quote: "God would never inspire me with desires which cannot be realized; so in spite of my littleness, I can hope to be a saint.", author: "— St. Thérèse of Lisieux" },
+      { id: "b2", unlockDay: 5,  icon: "🔔", top: "25%", right: "1%", quote: "Add a second hidden quote or WoG here.", author: "— St. Francis of Assisi" },
+      { id: "b3", unlockDay: 9,  icon: "🌿", top: "40%", left: "3%",  quote: "Add a third hidden quote or WoG here.", author: "— St. Augustine" },
+      { id: "b4", unlockDay: 13, icon: "🌿", top: "40%", right: "3%", quote: "Add a fourth hidden quote or WoG here.", author: "— St. Teresa of Calcutta" },
+      { id: "b5", unlockDay: 18, icon: "🔔", top: "67%", left: "1%",  quote: "Add a fifth hidden quote or WoG here.", author: "— Luke 2:14" },
+      { id: "b6", unlockDay: 22, icon: "🔔", top: "67%", right: "1%", quote: "Add a sixth hidden quote or WoG here.", author: "— John 1:5" }
     ];
 
     // ==========================================
@@ -584,28 +583,24 @@
         } catch (e) {
           statsPill.textContent = "👥 Participants: 0";
         }
-        return; // Don't count creator preview visits
+        return;
       }
 
-      // For normal visitors: count once per device silently in the background
       if (!localStorage.getItem("advent_counted_2026")) {
         try {
           const res = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`);
           if (res.ok) {
             localStorage.setItem("advent_counted_2026", "true");
           }
-        } catch (e) {
-          // Silently ignore network errors so visitor experience is never interrupted
-        }
+        } catch (e) {}
       }
     }
 
     function getUnlockedMaxDay() {
       if (isCreatorPreview) return 25;
-
       const now = new Date();
       if (now.getMonth() === 11) return Math.min(now.getDate(), 25);
-      return 0; // Keeps all doors locked for everyone else until December 1st
+      return 0; // Keeps all doors locked until December 1st
     }
 
     function renderCalendar() {
@@ -637,7 +632,12 @@
     function renderHotspots() {
       const layer = document.getElementById("hotspots-layer");
       layer.innerHTML = "";
-      HIDDEN_BLESSINGS.forEach(b => {
+      const maxDay = getUnlockedMaxDay();
+
+      // Only show hotspots whose unlockDay has arrived (or all 6 in ?preview=true)
+      const availableBlessings = HIDDEN_BLESSINGS.filter(b => b.unlockDay <= maxDay);
+
+      availableBlessings.forEach(b => {
         const el = document.createElement("div");
         el.className = `blessing-hotspot ${foundBlessings[b.id] ? "found" : ""}`;
         if (b.top) el.style.top = b.top;
@@ -647,9 +647,16 @@
         el.onclick = () => openBlessing(b);
         layer.appendChild(el);
       });
-      const count = Object.keys(foundBlessings).length;
-      document.getElementById("blessing-counter").textContent =
-        `Tap hidden bells & holly to discover blessings (${count} of ${HIDDEN_BLESSINGS.length} found)`;
+
+      const foundAvailableCount = availableBlessings.filter(b => foundBlessings[b.id]).length;
+      const counterEl = document.getElementById("blessing-counter");
+
+      if (availableBlessings.length === 0) {
+        counterEl.textContent = "Hidden blessings appear on special days starting December 1st";
+      } else {
+        counterEl.textContent =
+          `Tap hidden bells & holly to discover blessings (${foundAvailableCount} of ${availableBlessings.length} unlocked so far)`;
+      }
     }
 
     function openDayModal(dayObj) {
@@ -760,7 +767,7 @@
         audio.play().then(() => {
           musicPlaying = true;
           updateMusicBtn();
-        }).catch((err) => {
+        }).catch(() => {
           alert("Could not play music/advent-carol.mp3. Check that the file in your GitHub music/ folder is named advent-carol.mp3 (all lowercase).");
         });
       }
