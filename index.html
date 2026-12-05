@@ -40,7 +40,7 @@
       z-index: 30;
     }
 
-    /* Welcome Overlay (Triggers Background Music) */
+    /* Welcome Overlay (Triggers Background Music & Confession Check-In) */
     #welcome-overlay {
       position: fixed;
       inset: 0;
@@ -60,7 +60,7 @@
       outline: 2px dashed var(--gold);
       outline-offset: -8px;
       border-radius: 16px;
-      padding: 38px 28px;
+      padding: 34px 26px;
       max-width: 420px;
       text-align: center;
       box-shadow: 0 14px 34px rgba(42, 32, 23, 0.2);
@@ -74,10 +74,63 @@
     }
 
     .welcome-card p {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       color: var(--muted);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       line-height: 1.5;
+    }
+
+    .confession-box {
+      background: #F4EAD5;
+      border: 1.5px dashed var(--cranberry);
+      border-radius: 10px;
+      padding: 15px 14px;
+      margin-bottom: 20px;
+    }
+
+    .confession-box .confession-prompt {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .confession-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .confession-btn-yes {
+      background: var(--pine);
+      color: #FFFDF7;
+      border: 1.5px solid var(--ink);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .confession-btn-no {
+      background: var(--cranberry);
+      color: #FFFDF7;
+      border: 1.5px solid var(--ink);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #confession-reply {
+      display: none;
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--ink);
     }
 
     .btn-primary {
@@ -473,11 +526,21 @@
 
   <audio id="bg-music" src="music/advent-carol.mp3" preload="auto" loop></audio>
 
-  <!-- Welcome Overlay -->
+  <!-- Welcome Overlay with Confession Check-In -->
   <div id="welcome-overlay">
     <div class="welcome-card">
       <h1>Advent Comic Journey</h1>
       <p>25 days of illustrated story panels, daily Scripture, and quiet acts of kindness leading to Christmas.</p>
+
+      <div class="confession-box">
+        <p class="confession-prompt">🕊️ Have you been to Confession this Advent?</p>
+        <div class="confession-btns" id="confession-buttons">
+          <button class="confession-btn-yes" onclick="answerConfession(true)">Yes, I have</button>
+          <button class="confession-btn-no" onclick="answerConfession(false)">Not yet</button>
+        </div>
+        <p id="confession-reply"></p>
+      </div>
+
       <button class="btn-primary" onclick="enterCalendar()">Open Calendar</button>
     </div>
   </div>
@@ -550,7 +613,7 @@
         ],
         verse: "Your word is a lamp to my feet and a light to my path.",
         ref: "Psalms 119:105",
-        task: "Take 2 Minutes to thank God for bringing you into a new day and Place your  Advent Journey in his Hands."
+        task: "Take 2 Minutes to thank God for bringing you into a new day and Place your Advent Journey in his Hands."
       },
       {
         day: 2,
@@ -561,61 +624,61 @@
           "comics/day2-3.jpeg",
           "comics/day2-4.jpeg"
         ],
-        verse: "Trust in the Lord with all your heart,and do not rely on your own insight.",
+        verse: "Trust in the Lord with all your heart, and do not rely on your own insight.",
         ref: "Proverbs 3:5",
-        task: "Write down one thing that is worring you and Remind yourself “ I don’t have to Figure everything out today  I will Trust God and his Plans"
+        task: "Write down one thing that is worrying you and Remind yourself “I don’t have to Figure everything out today I will Trust God and his Plans”"
       },
-       {
+      {
         day: 3,
         title: "Day 3: Let us Pray",
         panels: [
-         "comics/comicsday3-1.jpeg",
+          "comics/comicsday3-1.jpeg",
           "comics/comicsday3-2.jpeg",
           "comics/comicsday3-3.jpeg",
           "comics/comicsday3-4.jpeg"
         ],
         verse: "Have no anxiety about anything, but in everything by prayer and supplication with thanksgiving let your requests be made known to God.",
         ref: "Philippians 4:6",
-        task: "Take 3 quiet minutes to pray for someone you miss someone who is struggling or someone who needs God’s help"
+        task: "Take 3 quiet minutes to pray for someone you miss, someone who is struggling, or someone who needs God’s help"
       },
-       {
+      {
         day: 4,
         title: "Day 4: God's Love",
         panels: [
-         "comics/comicsday4-1.jpeg",
+          "comics/comicsday4-1.jpeg",
           "comics/comicsday4-2.jpeg",
           "comics/comicsday4-3.jpeg",
           "comics/comicsday4-4.jpeg"
         ],
         verse: "And be kind to one another, tender hearted, forgiving one another, as God in Christ forgave you.",
         ref: "Ephesians 4:32",
-        task: "Send a kind message to a friend classmate or family member like ... “How are you doing? “Can brighten someone’s day."
+        task: "Send a kind message to a friend, classmate, or family member like “How are you doing?” to brighten someone’s day."
       },
       {
         day: 5,
         title: "Day 5: Trust God",
         panels: [
-         "comics/comicsday5-1.jpeg",
+          "comics/comicsday5-1.jpeg",
           "comics/comicsday5-2.jpeg",
           "comics/comicsday5-3.jpeg",
           "comics/comicsday5-4.jpeg"
         ],
-        verse: "In all your ways acknowledge him,and he will make straight your paths.",
+        verse: "In all your ways acknowledge him, and he will make straight your paths.",
         ref: "Proverbs 3:6",
-        task: "Spent five minutes thinking about your decision you need to make in your studies or work or personal life. Write a short prayer asking God for wisdom and trust him to guide your next step."
+        task: "Spend five minutes thinking about a decision you need to make in your studies, work, or personal life. Write a short prayer asking God for wisdom and trust him to guide your next step."
       },
       {
         day: 6,
         title: "Day 6: God is Light",
         panels: [
-         "comics/comicsday6-1.jpeg",
+          "comics/comicsday6-1.jpeg",
           "comics/comicsday6-2.jpeg",
           "comics/comicsday6-3.jpeg",
           "comics/comicsday6-4.jpeg"
         ],
         verse: "Let your light so shine before men, that they may see your good works and give glory to your Father who is in heaven.",
         ref: "Matthew 5:16",
-        task: "Do one small act of kindness for someone you meet today hold a door help a classmate or offer a genuine smile"
+        task: "Do one small act of kindness for someone you meet today—hold a door, help a classmate, or offer a genuine smile."
       }
       // Copy and paste the block above for Days 7 through 25!
     ];
@@ -655,17 +718,19 @@
     const completedTasks = JSON.parse(localStorage.getItem("advent_tasks") || "{}");
     const foundBlessings = JSON.parse(localStorage.getItem("advent_blessings") || "{}");
 
+    // Silent Participant Tracker (CounterAPI v2 — visible ONLY in ?preview=true)
     async function initParticipantCounter() {
-      const namespace = "jesusyouthtracker-advent-comic-2026";
-      const key = "unique-participants";
+      const workspace = "YOUR_WORKSPACE_NAME"; // Replace with your CounterAPI workspace slug
+      const counterName = "unique-participants";
       const statsPill = document.getElementById("creator-stats");
 
       if (isCreatorPreview) {
         statsPill.style.display = "inline-block";
         try {
-          const res = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}`);
-          const data = await res.json();
-          statsPill.textContent = `👥 Participants: ${data.count || 0}`;
+          const res = await fetch(`https://api.counterapi.dev/v2/${workspace}/${counterName}`);
+          const json = await res.json();
+          const count = json.data ? json.data.up_count : 0;
+          statsPill.textContent = `👥 Participants: ${count}`;
         } catch (e) {
           statsPill.textContent = "👥 Participants: 0";
         }
@@ -674,7 +739,7 @@
 
       if (!localStorage.getItem("advent_counted_2026")) {
         try {
-          const res = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`);
+          const res = await fetch(`https://api.counterapi.dev/v2/${workspace}/${counterName}/up`);
           if (res.ok) {
             localStorage.setItem("advent_counted_2026", "true");
           }
@@ -826,6 +891,19 @@
     }
 
     function closeBlessingModal() { document.getElementById("blessing-modal").classList.remove("open"); }
+
+    function answerConfession(hasGone) {
+      const reply = document.getElementById("confession-reply");
+      const btns = document.getElementById("confession-buttons");
+      btns.style.display = "none";
+      reply.style.display = "block";
+
+      if (hasGone) {
+        reply.innerHTML = "<strong>Praise God!</strong> Keep your heart close to Jesus in the Eucharist this Advent as we prepare for His coming.";
+      } else {
+        reply.innerHTML = "<strong>Don't be afraid—Jesus is waiting to welcome you with mercy!</strong> Make time this week to visit your parish for the Sacrament of Reconciliation and prepare a clean manger in your heart.";
+      }
+    }
 
     function enterCalendar() {
       const overlay = document.getElementById("welcome-overlay");
